@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سامانه ورود کاربران</title>
+
+    <style>
+        body {
+            font-family: Tahoma, sans-serif;
+            background-color: #f1f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .login-box {
+            background-color: white;
+            width: 350px;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #243b55;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #2463a5;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #174879;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-box">
+
+        <h2>ورود کاربران</h2>
+
+        <form id="loginForm">
+
+            <label for="username">نام کاربری</label>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                maxlength="150"
+                autocomplete="username"
+                required
+            >
+
+            <label for="password">رمز عبور</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                maxlength="128"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">ورود</button>
+
+        </form>
+
+        <p id="message"></p>
+
+    </div>
+
+    <script>
+        // دریافت اطلاعات فرم و اعتبارسنجی سمت Client
+        document.getElementById("loginForm").addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+            const message = document.getElementById("message");
+
+            // بررسی خالی نبودن اطلاعات
+            if (!username || !password) {
+                message.style.color = "red";
+                message.textContent = "نام کاربری و رمز عبور را وارد کنید.";
+                return;
+            }
+
+            // بررسی حداکثر طول اطلاعات
+            if (username.length > 150 || password.length > 128) {
+                message.style.color = "red";
+                message.textContent = "طول اطلاعات واردشده بیش از حد مجاز است.";
+                return;
+            }
+
+            // ارسال اطلاعات معتبر به Web API
+            try {
+                const response = await fetch("/api/login/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    message.style.color = "green";
+                    message.textContent = "ورود موفقیت‌آمیز بود.";
+                } else {
+                    message.style.color = "red";
+                    message.textContent = "نام کاربری یا رمز عبور اشتباه است.";
+                }
+
+            } catch (error) {
+                message.style.color = "red";
+                message.textContent = "ارتباط با سرور برقرار نشد.";
+            }
+        });
+    </script>
+
+</body>
+</html>
